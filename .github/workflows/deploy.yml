@@ -34,13 +34,18 @@ jobs:
             exit 1
           fi
 
+      - name: Package application (document root must be public/)
+        run: |
+          mkdir deploy-package
+          cp -R public app bin deploy-package/
+
       - name: Upload public/ over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./public/
+          local-dir: ./deploy-package/
           server-dir: ${{ secrets.FTP_REMOTE_DIR }}
           dangerous-clean-slate: false
 

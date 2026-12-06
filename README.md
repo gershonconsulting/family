@@ -1,74 +1,43 @@
-# attia.net — Family Genealogy
+# attia.net · Our family, connected
 
-A private, collaborative genealogy web app for the Attia family. Roughly 350 relatives,
-seeded from a MyHeritage CSV export, maintained together by the family rather than by one
-person.
+A private collaborative genealogy **web application**, with a clean white-and-blue desktop interface. Relatives are invited by email to an existing place in the tree; they sign in with Google and help complete their branch.
 
-> **Private by default.** Nothing in this repository or the deployed app is intended to be
-> public. Living relatives' details are visible only to signed-in family members.
+## What works
 
----
+- Interactive tree: pan, zoom, person selection, details and family connections.
+- Directory and search, profile editing, new relatives and attributed changes.
+- Server-enforced permissions for self, siblings and own descendants; access requests for other profiles.
+- Google OAuth and optional Google Contacts matching, with review before sending.
+- Personalized email invitations, one-time acceptance, expiry, decline and suppression.
+- Persistent email queue, provider idempotency and bounded retry worker.
+- CSV validation/preview/import and first-administrator provisioning.
 
-## What makes it different
+## Actual status
 
-Most genealogy tools make you find and add each relative by hand. This one starts from the
-other end: **email-first invitations**. A member connects their Google Contacts, the app
-fuzzy-matches those contacts against names already in the tree, and proposes invitations —
-so the tree grows through the family's own address books instead of through data entry.
+Application code is implemented and locally tested. **It is not deployed to attia.net.** Google credentials, email service, hosting configuration and the actual family CSV are still required for real onboarding. A live service integration is not claimed merely because its code exists.
 
-## Phase 1
+The repository was public when inspected. No private family records, real addresses or credentials have been added. The local demonstration contains twelve entirely fictional relatives. The earlier conversation's claimed 350-person CSV and complete design files were not attached to this task and were not found by the focused Drive search.
 
-Phase 1 is a locked 25-feature MVP. The scope boundary that matters:
+## Architecture
 
-| In Phase 1 | Deferred to Phase 2 |
-|---|---|
-| Import from MyHeritage CSV | Photo library and face tagging |
-| Person, family and relationship records | GEDCOM import/export |
-| Tree browsing and person pages | Public/shareable branches |
-| Search across the tree | Timeline and map views |
-| Google Contacts fuzzy-matching | Native mobile apps |
-| Email-first invitation flow | |
-| Member accounts and roles | |
-| Collaborative edits with attribution | |
-
-The feature-by-feature list lives in [`docs/PHASE-1-SPEC.md`](docs/PHASE-1-SPEC.md).
-
-## Stack
-
-Chosen to match the standing platform defaults, not to be interesting:
-
-- **PHP 8.2 + MySQL** on Hostinger Business v3 shared hosting
-- **Cloudflare** for DNS, CDN and SSL (existing email DNS preserved)
-- **GitHub Actions → FTP** deploy (`.github/workflows/deploy.yml`)
-- **Google OAuth** for sign-in and the Contacts scope used by the invitation flow
-
-A VPS is deliberately not used: this app has no workload that shared hosting cannot carry.
-
-## Repository layout
+PHP 8.2+ / PDO / MySQL on the established shared-hosting route; plain browser JavaScript and CSS, no frontend build step. SQLite is available for isolated tests and local review. There are no Composer or npm dependencies. Google and Resend are called server-side through HTTPS.
 
 ```
-public/          document root served by the host
-  index.php      entry point / front controller
-docs/
-  PHASE-1-SPEC.md    the locked 25-feature scope
-  RUNBOOK_attia-net.md  deploy, restore and incident steps
-.github/workflows/
-  deploy.yml     FTP deploy, manual until the FTP secrets exist
+public/             Apache document root and browser assets
+app/                private PHP modules and initial schema
+bin/                private setup, admin bootstrap and mail worker
+tests/              domain and HTTP integration checks
+docs/               implementation details and operator installation guide
 ```
 
-## Status
+Only `public/` is web-accessible. Configuration, CSVs, databases and backups stay outside the web root and out of Git. The existing manual deployment workflow now packages the private modules beside `public/`; its target must be the application directory above the web document root.
 
-| | |
-|---|---|
-| Repository | scaffolded — this commit |
-| Domain | ⚠️ unresolved: `attia.net` currently redirects to the unrelated `www.attia.com`. Tracked as checkpoint **CP-DEC-004**. |
-| Hosting | not yet provisioned |
-| Data import | MyHeritage CSV not yet loaded |
+## Review and install
 
-The domain question and the code are independent — neither blocks the other.
+See [implementation and verification](docs/IMPLEMENTATION.md), [installation and operations](docs/INSTALLATION.md), and [deployment runbook](docs/RUNBOOK_attia-net.md). The [historical feature list](docs/PHASE-1-SPEC.md) retains tentative items; implementation status is recorded separately.
 
-## Contributing
+Operators can run `php tests/run.php` and `node tests/api.mjs`. The latter starts its own disposable local database and server. Local demo mode requires explicit `APP_ENV=demo`, initialization through `bin/setup.php --demo`, and a loopback PHP server serving `public/` through its front controller. Real invitation sending is disabled in demo mode.
 
-This is a private family project. Changes go through pull requests so that every edit to
-the tree's schema or logic has an author and a reason attached, the same way edits to the
-tree itself do.
+**Validation:** 23 domain checks and 17 HTTP checks passed, plus PHP/JavaScript syntax checks and browser verification of the desktop tree, profile save and contact review. MySQL execution, Google authorization and actual email delivery require staging verification before launch.
+
+Photos, GEDCOM, DNA, chat, documents and native mobile apps remain deferred. Google sign-in is the selected authentication method; the earlier email-code alternative is not simultaneously implemented.

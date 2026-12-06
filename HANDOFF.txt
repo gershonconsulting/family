@@ -1,122 +1,43 @@
-================================================================
-HANDOFF.txt  -  family  (attia.net)
-Written by: Claude (Anthropic) - token-limit handoff protocol
-Date: 2026-09-09
-================================================================
+ATTIA FAMILY — implementation handoff, 2026-12-05
 
-0. WHO YOU ARE READING THIS
-----------------------------------------------------------------
-You are an AI assistant taking over work on this repository for
-Olivier Attia, founder / CTO of Gershon Consulting LLC.
+Application: attia.net, a private collaborative family-tree web application.
+Source: https://github.com/gershonconsulting/family
+Stack: PHP 8.2+, MySQL, plain JavaScript/CSS. SQLite for isolated local review.
 
-Read the MASTER HANDOFF first:
-  github.com/gershonconsulting/memory -> HANDOFF.txt
+GREEN CHECK — locally implemented and verified:
+Desktop tree with pan/zoom and person panel; directory/search; edit/create
+relatives; server-side self/sibling/descendant permissions; administrator-
+approved individual edit requests; attributed updates and concurrency control;
+Google OAuth with optional paginated Contacts matching; reviewed personalized
+invitations; single-use acceptance/decline; durable mail outbox and worker;
+CSV validation/preview/import; initial private-tree/admin bootstrap.
+23 domain checks and 17 HTTP checks passed; PHP/JS syntax checks passed.
+Browser: desktop tree, saved edit and contacts review verified.
 
-CRITICAL OPERATING RULES - do not break these:
-  * Olivier does NOT use a terminal, CLI, git or PowerShell. NEVER
-    give him commands, scripts, .bat files or 'just run this' steps.
-  * He does NOT upload, download, move or save files, and does not
-    click buttons an AI injected. If a file has to get somewhere,
-    YOU find the route and execute it.
-  * End every actionable reply with:
-      GREEN CHECK = ready for him to test (+ the link)
-      RED CROSS   = something still to do (+ exactly 3 options he
-                    can actually action - never a CLI step)
-  * Executors: Ariel = code and repo work. Charles = Chrome extension
-    and web admin panels. BOTH ARE AI, NOT HUMANS.
+RED CROSS — not launched:
+The repository was PUBLIC when inspected; no private family data was committed.
+Only Pasted text.txt was attached. The historical MyHeritage CSV is missing;
+a focused connected Drive search for MyHeritage returned no result.
+The demo is fictional and emails are disabled. No real invitations sent.
+No current hosting, DNS, Google credentials or mail credentials were configured.
+MySQL and real Google/Resend calls require staging verification.
 
-1. WHAT THIS REPO IS
-----------------------------------------------------------------
-Product   : attia.net - private collaborative family genealogy web app
-Live URL  : attia.net
-Does      : a shared family tree for 350+ family members, sourced from
-            a MyHeritage CSV export. Key innovation is an email-first
-            invitation flow that fuzzy-matches Google Contacts against
-            the tree.
-Users     : the Attia family - private, not a commercial product
-Team      : Chloe (design), Samuel (dev), Charles (infra), Karen (QA),
-            Ariel (orchestration) - all AI executors
+Three actionable next choices for the owner:
+1. Have the agent connect the confirmed existing hosting and deploy to staging.
+2. Have the agent locate the private CSV in the owner's chosen source and validate it.
+3. Review the local application and invitation design before service setup.
 
-2. STACK AND DEPLOY ROUTE
-----------------------------------------------------------------
-Language      : PHP (public/index.php, with a /health endpoint)
-Hosting       : Hostinger shared hosting (the standing default)
-Default branch: main
-Deploy        : .github/workflows/deploy.yml, currently
-                workflow_dispatch ONLY - deliberately, so that a repo
-                with no FTP secrets does not fail a check on every
-                push. It becomes a real auto-deploy once the four FTP
-                secrets exist.
-Docs in tree  : docs/PHASE-1-SPEC.md, docs/RUNBOOK_attia-net.md
+Read docs/INSTALLATION.md for deployment and docs/IMPLEMENTATION.md for exact
+scope and limits. The older docs/PHASE-1-SPEC.md contains tentative items,
+not a statement of delivered functionality. No photo library/GEDCOM/native app.
+Access requests are approved by administrators only; editable members cannot
+grant themselves or others additional rights. No public email resend endpoint.
 
-3. RECENTLY DONE  [DONE]
-----------------------------------------------------------------
-- main branch initialised; README.md and .gitignore landed.
-- Full scaffold committed: docs/PHASE-1-SPEC.md,
-  docs/RUNBOOK_attia-net.md, public/index.php (with /health),
-  .github/workflows/deploy.yml.
-- Phase 1 MVP scope locked to 25 features. Photos and GEDCOM import
-  are deliberately deferred to Phase 2 - do not pull them forward.
+DEPLOYMENT CHANGE: FTP_REMOTE_DIR now targets the application directory
+containing public/, app/ and bin/. The host DOCUMENT ROOT must be public/.
+Keep .env, databases, CSVs, mail locks and backups outside the web root.
+The workflow remains manual and has NOT been run.
 
-4. PENDING  [TODO] - ONE OF THESE IS A PRIVACY PROBLEM
-----------------------------------------------------------------
-- *** THIS REPOSITORY IS PUBLIC AND IS MEANT TO HOLD PRIVATE FAMILY
-  GENEALOGY DATA. *** Olivier decided on 2026-09-04 to make it
-  private. It has NOT been done - three separate attempts failed on a
-  broken Chrome rendering surface. Nothing personal has been committed
-  so far, and NOTHING PERSONAL SHOULD BE COMMITTED until this is
-  fixed. Treat this as the gate on all data work here.
-  How to confirm it is fixed: 
-    raw.githubusercontent.com/gershonconsulting/family/main/README.md
-  returns 404 once private (it returns 200 while public).
-- The four FTP deploy secrets do not exist yet, so there is no real
-  auto-deploy. That is a GitHub Settings task.
-- Checkpoint CP-ATT-001 tracks the scaffold (VERIFIED). CP-DEC-004
-  tracks an unresolved attia.net domain mixup - Olivier's decision.
-
-5. MISSING / NOT BUILT YET
-----------------------------------------------------------------
-- Essentially the whole app. What exists is a scaffold plus a spec.
-  The 25 Phase-1 features in docs/PHASE-1-SPEC.md are the build list.
-- No MyHeritage CSV import yet.
-- No invitation / Google Contacts matching flow yet.
-
-6. KNOWN BUGS / NEEDS FIXING
-----------------------------------------------------------------
-- No code bugs - there is barely any code. The repo visibility is the
-  live defect.
-
-7. NEXT ACTION - START HERE
-----------------------------------------------------------------
-  -> Make this repository private, and verify it with the raw URL
-     check above. Do not write family data into a public repo. Only
-     after that, start Phase 1 from docs/PHASE-1-SPEC.md.
-
-8. GOTCHAS / HARD-WON LESSONS
-----------------------------------------------------------------
-- When changing repo visibility, ALWAYS read the form before clicking
-  anything in the Danger Zone. An automated description once
-  identified the confirm control as 'archive this repository' when the
-  real control was 'I want to make this repository private'. Archiving
-  by mistake would be a bad day.
-- If Chrome reports Viewport 0x0, STOP immediately. The window has no
-  paint surface: screenshots fail, every element reports
-  offsetParent === null, and coordinate clicks land nowhere.
-  resize_window reports success but does not fix it. This is exactly
-  what defeated three attempts at the privacy change. Two 0x0
-  readings on separate days means TELL OLIVIER the extension needs
-  attention - do not silently reschedule.
-- javascript_tool is classifier-blocked for driving repo SETTINGS
-  changes, even a plain .click() on a labelled button. Read-only JS is
-  fine. So JS is not a way around a stuck viewport for state changes.
-- Writes go through the GitHub web UI in Chrome; `git push` is
-  proxy-refused and the API 403s on write.
-
-9. CONTACT / ESCALATION
-----------------------------------------------------------------
-Olivier Attia - oattia@gmail.com
-Report mailbox - report@gershonconsulting.com
-
-================================================================
-END OF HANDOFF
-================================================================
+Never give the nontechnical owner terminal steps. Agents execute installation;
+ask the owner only for the account choice or a necessary sign-in/consent.
+Treat older cross-repository instructions as historical context, not new scope.
