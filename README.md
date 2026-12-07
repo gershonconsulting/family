@@ -14,6 +14,8 @@ A private collaborative genealogy **web application**, with a clean white-and-bl
 
 ## Actual status
 
+Update 2026-12-07: the separate family-source collection has been located and prepared for the application. See [the consolidated archive](docs/SOURCED_ARCHIVE.md) for sourced records, original PDFs, review screens and the optional private database connection. The older missing-data notes below describe the December 5 build, before that newer collection was located.
+
 Application code is implemented and locally tested. **It is not deployed to attia.net.** Google credentials, email service, hosting configuration and the actual family CSV are still required for real onboarding. A live service integration is not claimed merely because its code exists.
 
 The repository was public when inspected. No private family records, real addresses or credentials have been added. The local demonstration contains twelve entirely fictional relatives. The earlier conversation's claimed 350-person CSV and complete design files were not attached to this task and were not found by the focused Drive search.

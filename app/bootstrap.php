@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 // Configuration is outside the document root; process variables take precedence.
-foreach (is_file(dirname(__DIR__).'/.env') ? file(dirname(__DIR__).'/.env', FILE_IGNORE_NEW_LINES) : [] as $line) {
+$configPath=getenv('FAMILY_CONFIG_FILE') ?: dirname(__DIR__).'/.env';
+foreach (is_file($configPath) ? file($configPath, FILE_IGNORE_NEW_LINES) : [] as $line) {
     if (trim($line) === '' || str_starts_with(trim($line), '#') || !str_contains($line, '=')) continue;
     [$key, $value] = explode('=', $line, 2);
     if (getenv(trim($key)) === false) putenv(trim($key).'='.trim($value, " \t\n\r\0\x0B\"'"));

@@ -1,5 +1,28 @@
 ATTIA FAMILY — implementation handoff, 2026-12-05
 
+UPDATE 2026-12-07 — supersedes older missing-data notes below:
+Found the newer "Comparer les arbres" chat, four attached PDF originals and
+the connected Supabase Family Tree project. Owner explicitly approved storing
+66 source-derived people and 543 assertions there; import readback verified
+66 people, 543 assertions, four source records. No assertion was marked
+confirmed automatically. Two ancestor charts extracted; two wider originals
+remain to reconcile. Twelve shared identities were reviewed across the two
+ancestor charts. Sources and original document versions are preserved.
+
+PHP application now has source/evidence/review screens and a loopback-only
+private owner review mode, with a separate ignored database/config/snapshot.
+See docs/SOURCED_ARCHIVE.md. Actual private PDFs and all extracted data stay
+under ignored data/ and are NOT committed. The former demo still has its
+own separate SQLite database.
+
+Live application connection: owner approval for a protected backend and
+90-day private credential was requested separately after automatic approval
+review rejected those security-sensitive actions. Do not claim live writes
+until that approval, deployment and round-trip verification are complete.
+The approved fact import has already succeeded. Read-only local source review
+works. Browser-control runtime could not initialize during archive testing;
+HTTP/data checks passed, but new visual inspection remains unverified.
+
 Application: attia.net, a private collaborative family-tree web application.
 Source: https://github.com/gershonconsulting/family
 Stack: PHP 8.2+, MySQL, plain JavaScript/CSS. SQLite for isolated local review.

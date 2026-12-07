@@ -16,5 +16,7 @@ jobs:
           node-version: '24'
       - run: find app bin public tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: node --check public/assets/app.js
+      - run: node --check public/assets/archive.js
       - run: php tests/run.php
+      - run: php tests/archive.php
       - run: node tests/api.mjs

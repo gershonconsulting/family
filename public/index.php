@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-foreach(['bootstrap','permissions','invitations','auth','import'] as $module) require dirname(__DIR__).'/app/'.$module.'.php';
+foreach(['bootstrap','permissions','invitations','auth','import','archive'] as $module) require dirname(__DIR__).'/app/'.$module.'.php';
 $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
 if(PHP_SAPI==='cli-server' && is_file(__DIR__.$path) && $path!=='/index.php') return false;
 header('Cache-Control: no-store'); header('X-Robots-Tag: noindex, nofollow'); header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: no-referrer');
@@ -17,7 +17,13 @@ try {
     if($path==='/health') jsonResponse(['status'=>'ok','app'=>'attia.net','version'=>'0.2.0']);
     if($path==='/api/session') {
         $m=isset($_SESSION['member_id'])?one('SELECT m.id,m.person_id,m.role,p.first_name,p.last_name FROM members m JOIN people p ON p.id=m.person_id WHERE m.id=?',[$_SESSION['member_id']]):null;
-        jsonResponse(['member'=>$m,'csrf'=>$_SESSION['csrf'],'demo'=>demo(),'google_configured'=>(bool)env('GOOGLE_CLIENT_ID')]);
+        jsonResponse(['member'=>$m,'csrf'=>$_SESSION['csrf'],'demo'=>demo(),'archive'=>archiveEnabled(),'archive_live'=>archiveLive(),'google_configured'=>(bool)env('GOOGLE_CLIENT_ID')]);
+    }
+    if($path==='/api/local'&&$method==='POST'){
+        if(env('APP_ENV')!=='review'||!archiveEnabled()||!in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true))fail('Not found.',404);
+        $d=input();$expected=env('LOCAL_REVIEW_TOKEN');if(!$expected||!is_string($d['token']??null)||!hash_equals($expected,$d['token']))fail('This private review link is invalid.',403);
+        $m=one('SELECT id FROM members WHERE person_id=?',[env('FAMILY_OWNER_PERSON_ID')]);if(!$m)fail('Owner review has not been prepared.',503);
+        session_regenerate_id(true);$_SESSION['member_id']=$m['id'];jsonResponse(['ok'=>true]);
     }
     if($path==='/api/demo' && $method==='POST') {
         if(!demo()||!in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)) fail('Not found.',404);
@@ -39,6 +45,7 @@ try {
     if($path==='/auth/callback') oauthCallback();
     if(str_starts_with($path,'/api/')) {
         $m=member();
+        if(archiveEnabled())archiveRoutes($path,$method,$m);
         if($path==='/api/tree' && $method==='GET') {
             $people=rows('SELECT * FROM people ORDER BY last_name,first_name'); $ids=editableIds($m);
             foreach($people as &$p) $p['can_edit']=$m['role']==='admin'||in_array($p['id'],$ids,true); unset($p);

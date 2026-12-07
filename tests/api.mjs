@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const php=process.env.PHP_BIN||'php',dir=mkdtempSync(join(tmpdir(),'family-api-'));
-const env={...process.env,APP_ENV:'demo',DB_DSN:'sqlite:'+join(dir,'test.sqlite')};
+const env={...process.env,APP_ENV:'demo',FAMILY_ARCHIVE:'0',FAMILY_CONFIG_FILE:'',DB_DSN:'sqlite:'+join(dir,'test.sqlite')};
 const setup=spawnSync(php,['bin/setup.php','--demo'],{env,encoding:'utf8'});assert.equal(setup.status,0,setup.stderr);
 const server=spawn(php,['-S','127.0.0.1:8091','-t','public','public/index.php'],{env,stdio:'ignore'});
 let cookie='',csrf='',passed=0;
