@@ -1,5 +1,24 @@
 ATTIA FAMILY — implementation handoff, 2026-12-05
 
+LATEST HOSTING UPDATE 2026-12-07:
+Published version 1 of the existing private Family Tree Sites project at
+https://family-tree-olivier-attia.gershon-cons-3891.chatgpt.site
+The custom hostname familytree.attia.net is attached; DNS/TLS validation
+is pending the three Cloudflare records supplied to the owner. Native
+publication succeeded; access readback remains owner-only, no added users.
+Read docs/HOSTED_REVIEW.md before following older no-deployment notes.
+
+The hosted port reuses the tree/evidence UI and reads through the visitor's
+Supabase connector. No long-lived DB credential was created, and no private
+family records or PDFs were included in the hosting source/archive. The old
+rejected 90-day credential deployment was NOT retried or bypassed.
+This release is read-only with Sites sign-in; individual family email/password
+accounts and attributed edits remain incomplete. Actual hosted Supabase reads
+require the owner's consent/connection and were not verified in-browser because
+computer-control initialization is unavailable. Nineteen Worker tests pass.
+The public GitHub copy of hosting code is hosting/sites/; the actual published
+Site source is the separate native Site repository. Preserve both.
+
 UPDATE 2026-12-07 — supersedes older missing-data notes below:
 Found the newer "Comparer les arbres" chat, four attached PDF originals and
 the connected Supabase Family Tree project. Owner explicitly approved storing

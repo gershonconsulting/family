@@ -14,6 +14,8 @@ A private collaborative genealogy **web application**, with a clean white-and-bl
 
 ## Actual status
 
+Update 2026-12-07: a private hosted review release is published at [the temporary Family Tree URL](https://family-tree-olivier-attia.gershon-cons-3891.chatgpt.site). The requested `familytree.attia.net` hostname is attached and awaits DNS validation. See [hosted review status](docs/HOSTED_REVIEW.md) for exact access, functionality and verification limits. The older deployment notes below describe the earlier PHP/local build.
+
 Update 2026-12-07: the separate family-source collection has been located and prepared for the application. See [the consolidated archive](docs/SOURCED_ARCHIVE.md) for sourced records, original PDFs, review screens and the optional private database connection. The older missing-data notes below describe the December 5 build, before that newer collection was located.
 
 Application code is implemented and locally tested. **It is not deployed to attia.net.** Google credentials, email service, hosting configuration and the actual family CSV are still required for real onboarding. A live service integration is not claimed merely because its code exists.

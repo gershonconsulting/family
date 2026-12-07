@@ -20,3 +20,4 @@ jobs:
       - run: php tests/run.php
       - run: php tests/archive.php
       - run: node tests/api.mjs
+      - run: node hosting/sites/tests/worker.test.mjs

@@ -1,0 +1,5 @@
+{
+  "project_id": "appgprj_6b15b4d396788191958f24411c52f415",
+  "plugins": [{"id":"plugin_asdk_app_69d3e5ee6a708191baa733f7b8931995","connector_ids":["asdk_app_69d3e5ee6a708191baa733f7b8931995"]}],
+  "connectors": [{"id":"asdk_app_69d3e5ee6a708191baa733f7b8931995","action_selection_mode":"read_only"}]
+}
