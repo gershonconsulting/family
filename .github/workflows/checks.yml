@@ -21,3 +21,5 @@ jobs:
       - run: php tests/archive.php
       - run: node tests/api.mjs
       - run: node hosting/sites/tests/worker.test.mjs
+      - run: node hosting/sites/tests/accounts.test.mjs
+      - run: node tests/read-backend.mjs

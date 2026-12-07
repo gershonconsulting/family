@@ -1,3 +1,5 @@
+LATEST 2026-12-07: familytree.attia.net now serves the family email/password login. Database-enforced verified membership and administrator approval are implemented. The owner must create the initial password and confirm the email. See docs/HOSTED_REVIEW.md for the current state; older notes below are historical.
+
 ATTIA FAMILY — implementation handoff, 2026-12-05
 
 LATEST HOSTING UPDATE 2026-12-07:

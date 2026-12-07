@@ -1,4 +1,6 @@
 import {projectTree} from './projection.mjs';
+import {readFamilyBackend} from './backend.mjs';
+import {AccountError,accountToken,familyRpc,familyAccount,passwordAction} from './accounts.mjs';
 export class AppError extends Error {constructor(message,status=400,details={}){super(message);this.status=status;this.details=details}}
 const CONNECTOR='asdk_app_69d3e5ee6a708191baa733f7b8931995';
 const UUID=/^[a-f0-9-]{36}$/;
@@ -19,6 +21,7 @@ export function decodeProviderResult(result){
  throw new AppError('The family database returned an unexpected response.',502);
 }
 export async function readSnapshot(ctx,env){
+ if(env.FAMILY_READ_TOKEN){try{return await readFamilyBackend(env)}catch(e){const category=/^backend_(configuration|authorization|response|limit|http_\d{3})$/.test(e?.message||'')?e.message:'backend_transport';throw new AppError('The private family database connection could not complete this read.',503,{connector_status:category})}}
  const project=env.FAMILY_SUPABASE_PROJECT,tree=env.FAMILY_TREE_ID;
  if(!/^[a-z]{20}$/.test(project||'')||!UUID.test(tree||''))throw new AppError('The family database settings have not been configured.',503);
  const binding=ctx.props?.CONNECTORS;if(!binding?.invoke)throw new AppError('The private database connection is unavailable. Open the published workspace and sign in.',503,{connector_status:'binding_unavailable'});
@@ -30,19 +33,53 @@ export async function readSnapshot(ctx,env){
 export async function serve(request,env,ctx,assets){
  const url=new URL(request.url),path=url.pathname;
  try{
+  if(path==='/api/connection-check'){
+   // Service test only: Sites' private gate plus the server-only read credential.
+   // Does not impersonate a visitor and never returns family records.
+   if(request.method!=='POST')throw new AppError('Method not allowed.',405);
+   const supplied=request.headers.get('Authorization')||'';
+   if(!env.FAMILY_READ_TOKEN||supplied!==`Bearer ${env.FAMILY_READ_TOKEN}`)throw new AppError('Unauthorized.',401);
+   const snapshot=await readSnapshot(ctx,env);
+   const projected=projectTree(snapshot,env.FAMILY_OWNER_PERSON_ID);
+   return json({status:'ok',people:projected.people.length,claims:snapshot.claims.length,sources:snapshot.sources.length});
+  }
   if(path==='/health')return json({status:'ok',app:'Attia Family',version:'0.3.0',mode:'private-source-review'});
   if(assets[path])return new Response(assets[path].body,{headers:{...privateHeaders,'Content-Type':assets[path].type,'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"}});
   if(path==='/api/session'){
-   let m=null;try{m=identity(request);m.person_id=env.FAMILY_OWNER_PERSON_ID}catch{}
+   let account=null,accountCookies=[];
+   try{
+    let activeRequest=request;
+    if(!accountToken(request)&&cookies(request).family_refresh){const refreshed=await passwordAction(request,env,'refresh',{});accountCookies=refreshed.cookies;const headers=new Headers(request.headers);headers.set('cookie',(request.headers.get('cookie')||'')+'; '+accountCookies[0].split(';')[0]);activeRequest=new Request(request.url,{headers})}
+    account=await familyAccount(activeRequest,env);
+   }catch{}
+   let m=account?.status==='approved'?account:null;
+   if(!m&&env.FAMILY_PASSWORD_AUTH==='false'&&!accountToken(request)){try{m=identity(request);m.person_id=env.FAMILY_OWNER_PERSON_ID}catch{}}
    const csrf=cookies(request).family_csrf||crypto.randomUUID();
-   return json({member:m,csrf,demo:false,archive:true,archive_live:false,archive_connected:true,hosted:true,google_configured:false,sign_in_href:'/signin-with-chatgpt?return_to=%2F'},200,{'Set-Cookie':`family_csrf=${csrf}; Path=/; Secure; HttpOnly; SameSite=Lax`});
+   const response=json({member:m,account,csrf,password_auth:env.FAMILY_PASSWORD_AUTH!=='false',password_configured:!!env.FAMILY_PUBLISHABLE_KEY,demo:false,archive:true,archive_live:false,archive_connected:true,hosted:true,google_configured:false,sign_in_href:'/signin-with-chatgpt?return_to=%2F'},200,{'Set-Cookie':`family_csrf=${csrf}; Path=/; Secure; HttpOnly; SameSite=Lax`});
+   for(const value of accountCookies)response.headers.append('Set-Cookie',value);return response;
   }
   if(!path.startsWith('/api/'))throw new AppError('Page not found.',404);
-  const m=identity(request);
+  if(path.startsWith('/api/auth/')){
+   if(request.method!=='POST')throw new AppError('Method not allowed.',405);sameOrigin(request);
+   const raw=await request.text();if(raw.length>4096)throw new AppError('Request too large.',413);
+   const result=await passwordAction(request,env,path.split('/').at(-1),JSON.parse(raw||'{}'));
+   const response=json(result.body);for(const value of result.cookies)response.headers.append('Set-Cookie',value);return response;
+  }
+  if(path==='/api/account/request'||path==='/api/admin/access'){
+   if(request.method!=='POST')throw new AppError('Method not allowed.',405);sameOrigin(request);
+   const token=accountToken(request);const raw=await request.text();if(raw.length>2048)throw new AppError('Request too large.',413);const args=JSON.parse(raw||'{}');
+   if(path==='/api/account/request')return json(await familyRpc(env,token,'family_request_access'));
+   if(!['list','link','approve','deny','revoke'].includes(args.action))throw new AppError('Unknown administration action.');
+   if(args.person_id&&!UUID.test(args.person_id)||args.id&&!UUID.test(args.id))throw new AppError('Choose a valid family member.');
+   if(args.action==='link'&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.email||'')||args.email.length>254))throw new AppError('Enter a valid family email.');
+   return json(await familyRpc(env,token,'family_manage_access',{p_action:args.action,p_email:args.email||null,p_person:args.person_id||null,p_id:args.id||null}));
+  }
+  let m;
+  if(env.FAMILY_PASSWORD_AUTH!=='false'||accountToken(request)){m=await familyAccount(request,env);if(m?.status!=='approved')throw new AppError('Your verified family email needs administrator approval.',m?403:401)}else m=identity(request);
   if(request.method!=='POST')throw new AppError('Use the application controls to request private data.',405);
   sameOrigin(request);
   if(!['/api/tree','/api/sources','/api/review','/api/activity','/api/members'].includes(path)&&!/^\/api\/evidence\/[a-f0-9-]{36}$/.test(path))throw new AppError('This first private release supports browsing and source review. Editing and family invitations are not enabled yet.',405);
-  const snap=await readSnapshot(ctx,env);const tree=projectTree(snap,env.FAMILY_OWNER_PERSON_ID);
+  const snap=accountToken(request)?await familyRpc(env,accountToken(request),'family_user_snapshot'):await readSnapshot(ctx,env);const tree=projectTree(snap,m.person_id||env.FAMILY_OWNER_PERSON_ID);
   if(path==='/api/tree')return json(tree);
   if(path==='/api/sources'){
    const authors=new Map(snap.contributors.map(c=>[c.id,c.display_name]));
@@ -53,5 +90,5 @@ export async function serve(request,env,ctx,assets){
   if(path==='/api/activity')return json([]);
   if(path==='/api/members')return json([{...m,created_at:Date.now()/1000}]);
   throw new AppError('Page not found.',404);
- }catch(e){if(e instanceof AppError)return json({error:e.message,...e.details},e.status);console.error('Family request failed',e?.name||'Error');return json({error:'The family workspace could not complete this request. Please try again.'},500)}
+ }catch(e){if(e instanceof AccountError)return json({error:e.message},e.status);if(e instanceof AppError){if(e.status>=500)console.error('Family connection failure',JSON.stringify({status:e.status,connector_status:e.details.connector_status||'unknown'}));return json({error:e.message,...e.details},e.status)}console.error('Family request failed',e?.name||'Error');return json({error:'The family workspace could not complete this request. Please try again.'},500)}
 }

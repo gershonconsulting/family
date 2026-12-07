@@ -1,49 +1,40 @@
-# Hosted Family Tree review — 2026-12-07
+# Hosted Family Tree
 
-The existing Family Tree Sites project now has its first published application.
+Live address: https://familytree.attia.net/
 
-- Temporary URL: https://family-tree-olivier-attia.gershon-cons-3891.chatgpt.site
-- Requested hostname: familytree.attia.net
-- Access: the existing custom owner-only audience is preserved. No external users were added.
-- State: source-aware review only. Individual family email/password accounts, editing, invitations and hosted original PDF downloads are not enabled by this publication.
+The login page is reachable without ChatGPT sign-in, as explicitly authorized
+by the owner. Family records are protected by Supabase email/password accounts,
+verified email ownership, membership linked to an existing tree person, and
+administrator approval. Unknown, pending, denied and revoked accounts cannot
+read family data. Administrator decisions are audited. User metadata never
+grants membership or an administrator role.
 
-The application reuses the earlier tree/directory/evidence UI. `hosting/sites/`
-contains a hosting-compatible Worker implementation; the separate PHP version
-remains available for conventional hosting. The live build was published from
-the Site's own source repository and contains no family records, private PDFs,
-database snapshots or long-lived credentials.
+The registered owner must create a password and confirm the email before first
+sign-in. After sign-in, Family access provides email registration, pending
+requests, approval, decline and revocation. Only the owner's address has been
+registered. Contact matching with Google Contacts is the next requested feature;
+it is not implemented or used to grant access automatically.
 
-Live reads use the current visitor's declared Supabase connector and consent,
-through a fixed server-owned SELECT against the configured family collection.
-Authentication comes from the preserved Sites audience. Missing identity,
-cross-origin requests, missing CSRF token, connector errors and mutations fail
-closed. Results are private/no-store. A fixture test validates these boundaries;
-the owner must complete any hosted connection consent before real reads can
-be verified. Local fixtures and publication do not prove hosted provider access.
+The tree, directory, sources and evidence remain read-only. Original PDFs remain
+in the private local archive. Source records and credentials are not bundled in
+this repository or the Worker build.
 
-Nineteen hosted Worker checks pass. The publication tool confirmed success and
-the Site readback confirmed the owner-only audience. Browser-control tooling
-could not initialize in this chat, so no new interactive visual verification or
-hosted Supabase read is claimed. The source archive remains available privately
-on the local computer and in the already approved Supabase collection.
+Account reads use the visitor's Supabase JWT and database row-level policies.
+The earlier missing Sites connector is no longer needed. The optional separate
+family-read backend uses a tree-scoped, revocable 30-day secret for server-only
+connection diagnostics. Password-account access does not depend on that grant.
 
-## Domain activation
+Production settings: FAMILY_SUPABASE_PROJECT, FAMILY_TREE_ID,
+FAMILY_OWNER_PERSON_ID, FAMILY_PUBLISHABLE_KEY, FAMILY_PASSWORD_AUTH=true.
+FAMILY_READ_TOKEN is a server secret. Never enable the historical private-only
+FAMILY_PASSWORD_AUTH=false compatibility mode on a public login page.
 
-The custom hostname has been attached to this Site. Native hosting returned a
-CNAME target and two TXT ownership/validation records. These have been supplied
-to the owner for Cloudflare entry; DNS and certificate activation remain pending
-until the records are visible and refresh_custom_domain_status reports active.
-Keep existing main-domain redirect and mail records intact. Use a fresh public
-resolver for validation: the computer's default resolver temporarily retained
-the old Tierra nameservers after public delegation had moved to Cloudflare.
+Build: node scripts/build.mjs. Checks: node tests/worker.test.mjs and
+node tests/accounts.test.mjs. The main repository also runs
+tests/read-backend.mjs. PostgreSQL authorization tests were run transactionally
+on the live project with all fixture users and changes rolled back.
 
-## Maintaining the source
-
-The Site's source checkout and archive are ignored task artifacts under
-`hosted-family/` and `data/`. The copy in `hosting/sites/` is the reviewable GitHub
-source. Make future hosted changes through the retained Site source project and
-the documented Sites save/build/deploy workflow; synchronize this GitHub copy.
-
-Runtime settings: FAMILY_SUPABASE_PROJECT, FAMILY_TREE_ID,
-FAMILY_OWNER_PERSON_ID. Connector authorization is per-request, never supplied
-from browser headers or a copied provider service key.
+Verified: real database reads through the deployed custom domain, unauthorized
+API denials, email-confirmation requirement, and membership approval/revocation
+at the database layer. The first real account confirmation and interactive
+browser rendering are not claimed tested. Browser control could not initialize.

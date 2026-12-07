@@ -5,7 +5,7 @@ const treeId='11111111-1111-4111-8111-111111111111',a='22222222-2222-4222-8222-2
 const snap={tree:{id:treeId,name:'Test collection'},people:[{id:a},{id:b}],sources:[{id:'s1',title:'Source one',contributor_id:'c1'}],contributors:[{id:'c1',display_name:'Test contributor'}],claims:[]};
 function claim(id,subject,predicate,value,related=null,status='proposed'){return {id,subject_person_id:subject,predicate,value_text:value,related_person_id:related,claim_kind:related?'relationship':'attribute',primary_source_id:'s1',created_at:'2026-01-01T00:00:00Z',status}}
 snap.claims=[claim('1',a,'display_name','Example Ancestor'),claim('2',a,'given_names','Example'),claim('3',a,'family_name','Ancestor'),claim('4',a,'parent_of',null,b),claim('5',a,'parent_of',null,b,'confirmed'),claim('6',b,'parent_of',null,a,'disputed'),claim('7',a,'birth_date','1900'),claim('8',a,'birth_date','1901')];
-const env={FAMILY_SUPABASE_PROJECT:'abcdefghijklmnopqrst',FAMILY_TREE_ID:treeId,FAMILY_OWNER_PERSON_ID:a};
+const env={FAMILY_PASSWORD_AUTH:'false',FAMILY_SUPABASE_PROJECT:'abcdefghijklmnopqrst',FAMILY_TREE_ID:treeId,FAMILY_OWNER_PERSON_ID:a};
 const wrapper={status:'success',result:{content:[{type:'text',text:JSON.stringify({result:'Below <untrusted-data-test> boundaries.\n\n<untrusted-data-test>\n'+JSON.stringify([{snapshot:snap}])+'\n</untrusted-data-test>'})}]}};
 let calls=0;
 const ctx={props:{CONNECTORS:{async invoke(connector,action,args){calls++;assert.equal(connector,'asdk_app_69d3e5ee6a708191baa733f7b8931995');assert.equal(action,'execute_sql');assert.equal(args.project_id,env.FAMILY_SUPABASE_PROJECT);assert.ok(args.query.startsWith('select '));assert.ok(!/\b(insert|update|delete|drop|alter)\b/i.test(args.query));return wrapper}}}};

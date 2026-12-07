@@ -1,3 +1,5 @@
+Current hosted status: [familytree.attia.net](https://familytree.attia.net/) has email/password login and administrator-approved family membership. See [hosting status](docs/HOSTED_REVIEW.md) for verification and first-account setup. Earlier PHP and deployment notes below are historical.
+
 # attia.net · Our family, connected
 
 A private collaborative genealogy **web application**, with a clean white-and-blue desktop interface. Relatives are invited by email to an existing place in the tree; they sign in with Google and help complete their branch.
