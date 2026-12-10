@@ -2,9 +2,9 @@
 
 ## Working model
 
-The PHP application can now present the separate source-based database already created for the family. It keeps identities, assertions, source documents and contributor attribution separate. A person or relationship can have several supporting documents; importing a second document does not overwrite an earlier assertion.
+The PHP application can present the separate source-based database created for the family. It keeps identities, assertions, source documents and contributor attribution separate. A person or relationship can have several supporting documents; importing a second document does not overwrite an earlier assertion.
 
-The initial prepared collection contains 66 distinct source-derived people, 543 proposed assertions and four original PDFs. Two vector ancestor charts were extracted and checked against their visible layout, including 12 shared identities and 76 source-specific parent assertions. The two broader charts remain preserved originals with explicit extraction/reconciliation notices. This is not a claim that every person in all four PDFs has been transcribed. Imported assertions are **proposed**, not certified family facts.
+The private collection now contains 244 distinct people, 1,553 proposed assertions and five source PDFs. A newly received revision of the wider A1 chart has been transcribed into 1,010 proposed assertions covering 220 people and linked to its contributor. It is preserved as a separate source from the earlier A1 version. Imported assertions are **proposed**, not certified family facts; source differences still need review.
 
 Actual family records, PDF files, extracted text, snapshots, private configuration and access tokens are all under the ignored `data/` directory or the owner's private database. They must never be committed to this public repository.
 
@@ -37,4 +37,4 @@ Configuration keys: `FAMILY_ARCHIVE`, `FAMILY_BRIDGE_URL`, `FAMILY_BRIDGE_KEY`, 
 
 23 existing domain checks, 17 original HTTP checks and 12 archive projection checks pass locally. Nine additional checks against the private prepared collection verify owner sign-in, data counts, sources, authenticated PDFs, evidence, review state, private-file exclusion and disabled invitations. UI automation was unavailable during the new archive verification because the browser-control runtime could not initialize; no new visual browser validation is claimed.
 
-External launch, real family accounts, invitation sending, full transcription of the wider charts and final resolution of conflicting sources remain separate work.
+External launch, real family accounts, invitation sending and final resolution of conflicting sources remain separate work.
