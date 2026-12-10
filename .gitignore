@@ -15,6 +15,8 @@ config.local.php
 /vendor/
 /node_modules/
 /public/build/
+/deploy-package/
+/hosted-family/
 
 # Editors and OS noise
 .DS_Store

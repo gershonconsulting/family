@@ -1,6 +1,6 @@
 # attia.net — Phase 1 specification
 
-**Status:** scaffold. The 25-feature Phase 1 list was locked outside this repository; this
+**Status (2026-12-05):** an application now replaces the scaffold. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the precise delivered scope, limitations and verification. The historical list below includes tentative items, and is not a claim they all ship. The 25-feature Phase 1 list was locked outside this repository; this
 document is the place it now lives. Each feature below is written from the locked scope as
 it is currently known. **Anything marked `(confirm)` needs to be checked against the
 original locked list before it is built** — the scaffold should not silently invent scope.

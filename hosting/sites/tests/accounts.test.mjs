@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {passwordAction,familyAccount,familyRpc} from '../worker/accounts.mjs';
+import {serve} from '../worker/server.mjs';
+const env={FAMILY_SUPABASE_PROJECT:'abcdefghijklmnopqrst',FAMILY_PUBLISHABLE_KEY:'sb_publishable_test',FAMILY_PASSWORD_AUTH:'true'};
+const request=new Request('https://family.test/api/auth/login',{headers:{Cookie:'family_access=valid.jwt.token'}});
+let checks=0;function check(ok,label){assert.ok(ok,label);checks++;console.log('PASS:',label)}
+let posted;
+const login=await passwordAction(request,env,'login',{email:'Member@Example.test',password:'correct-password'},async(url,init)=>{
+ posted=JSON.parse(init.body);assert.ok(url.endsWith('/auth/v1/token?grant_type=password'));assert.equal(init.redirect,'manual');
+ return Response.json({access_token:'valid.jwt.token',refresh_token:'refresh-token',expires_in:3600});
+});
+check(posted.email==='member@example.test','Sign-in normalizes the email sent to the identity provider');
+check(!('access_token' in login.body)&&login.cookies.every(x=>x.includes('Secure; HttpOnly; SameSite=')),'Session credentials remain in secure HttpOnly cookies');
+check(login.cookies[0].includes('Max-Age=3600'),'Access cookie expires with the short session');
+const signup=await passwordAction(request,env,'signup',{email:'member@example.test',password:'longer-password'},async()=>Response.json({user:{id:'pending'}}));
+check(signup.body.confirmation_required&&signup.cookies.length===0,'Unconfirmed signup does not create an app session');
+await assert.rejects(passwordAction(request,env,'signup',{email:'member@example.test',password:'short'}),/at least 12/);checks++;
+await assert.rejects(familyRpc(env,'','family_manage_access',{p_action:'list'}),/Sign in/);checks++;
+await assert.rejects(familyRpc(env,'token','arbitrary_sql',{}),/Unknown account/);checks++;
+const account=await familyAccount(request,env,async(url,init)=>{assert.ok(url.endsWith('/family_account'));assert.equal(init.headers.Authorization,'Bearer valid.jwt.token');return Response.json([{email:'member@example.test',status:'pending',role:'member'}])});
+check(account.status==='pending'&&account.role==='member','Account state comes from the database authorization result');
+const unknown=await familyAccount(request,env,async()=>Response.json([]));check(unknown.status==='unregistered','Unknown email receives no membership');
+const fakeOwner=new Request('https://family.test/api/tree',{method:'POST',headers:{Origin:'https://family.test',Cookie:'family_csrf=check','X-CSRF-Token':'check','oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'}});
+check((await serve(fakeOwner,env,{},{})).status===401,'Password mode never grants access from a Sites identity alone');
+const fakeAdmin=new Request('https://family.test/api/admin/access',{method:'POST',headers:{Origin:'https://family.test',Cookie:'family_csrf=check','X-CSRF-Token':'check','oai-authenticated-user-id':'owner'},body:'{"action":"list"}'});
+check((await serve(fakeAdmin,env,{},{})).status===401,'Admin actions require a separate verified family account');
+const crossOrigin=new Request('https://family.test/api/auth/login',{method:'POST',headers:{Origin:'https://outside.test',Cookie:'family_csrf=check','X-CSRF-Token':'check'},body:'{}'});
+check((await serve(crossOrigin,env,{},{})).status===403,'Password submissions require the real site origin');
+const logout=await passwordAction(request,env,'logout',{});check(logout.cookies.length===2&&logout.cookies.every(c=>c.includes('Max-Age=0')),'Sign-out removes both private session cookies');
+console.log(`${checks} account application checks passed.`);

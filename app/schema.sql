@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS people (
+ id VARCHAR(64) PRIMARY KEY, first_name VARCHAR(120) NOT NULL, last_name VARCHAR(120) NOT NULL,
+ maiden_name VARCHAR(120) NOT NULL DEFAULT '', hebrew_name VARCHAR(120) NOT NULL DEFAULT '',
+ birth_date VARCHAR(10) NOT NULL DEFAULT '', death_date VARCHAR(10) NOT NULL DEFAULT '',
+ birth_place VARCHAR(240) NOT NULL DEFAULT '', notes TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS relationships (
+ id VARCHAR(64) PRIMARY KEY, from_id VARCHAR(64) NOT NULL, to_id VARCHAR(64) NOT NULL, kind VARCHAR(20) NOT NULL,
+ UNIQUE(from_id,to_id,kind), FOREIGN KEY(from_id) REFERENCES people(id), FOREIGN KEY(to_id) REFERENCES people(id)
+);
+CREATE TABLE IF NOT EXISTS members (
+ id VARCHAR(64) PRIMARY KEY, person_id VARCHAR(64) NOT NULL UNIQUE, email VARCHAR(254) NOT NULL UNIQUE,
+ google_sub VARCHAR(255) UNIQUE, role VARCHAR(20) NOT NULL DEFAULT 'member', created_at BIGINT NOT NULL,
+ FOREIGN KEY(person_id) REFERENCES people(id)
+);
+CREATE TABLE IF NOT EXISTS grants (
+ id VARCHAR(64) PRIMARY KEY, member_id VARCHAR(64) NOT NULL, person_id VARCHAR(64) NOT NULL,
+ UNIQUE(member_id,person_id), FOREIGN KEY(member_id) REFERENCES members(id), FOREIGN KEY(person_id) REFERENCES people(id)
+);
+CREATE TABLE IF NOT EXISTS access_requests (
+ id VARCHAR(64) PRIMARY KEY, member_id VARCHAR(64) NOT NULL, person_id VARCHAR(64) NOT NULL, reason TEXT NOT NULL,
+ status VARCHAR(20) NOT NULL, decided_by VARCHAR(64), created_at BIGINT NOT NULL,
+ FOREIGN KEY(member_id) REFERENCES members(id), FOREIGN KEY(person_id) REFERENCES people(id)
+);
+CREATE TABLE IF NOT EXISTS invitations (
+ id VARCHAR(64) PRIMARY KEY, person_id VARCHAR(64) NOT NULL UNIQUE, email VARCHAR(254) NOT NULL UNIQUE,
+ invited_by VARCHAR(64) NOT NULL, token_hash VARCHAR(64) NOT NULL UNIQUE,
+ status VARCHAR(20) NOT NULL, expires_at BIGINT NOT NULL, created_at BIGINT NOT NULL, accepted_at BIGINT,
+ FOREIGN KEY(person_id) REFERENCES people(id), FOREIGN KEY(invited_by) REFERENCES members(id)
+);
+CREATE TABLE IF NOT EXISTS outbox (
+ id VARCHAR(64) PRIMARY KEY, invitation_id VARCHAR(64) NOT NULL UNIQUE, recipient VARCHAR(254) NOT NULL,
+ subject VARCHAR(255) NOT NULL, html_body TEXT NOT NULL, text_body TEXT NOT NULL,
+ status VARCHAR(20) NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, available_at BIGINT NOT NULL,
+ provider_id VARCHAR(255), last_error VARCHAR(255), created_at BIGINT NOT NULL,
+ FOREIGN KEY(invitation_id) REFERENCES invitations(id)
+);
+CREATE TABLE IF NOT EXISTS suppressions (email VARCHAR(254) PRIMARY KEY, created_at BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS audit_log (
+ id VARCHAR(64) PRIMARY KEY, member_id VARCHAR(64) NOT NULL, action VARCHAR(80) NOT NULL, person_id VARCHAR(64) NOT NULL,
+ before_json TEXT NOT NULL, after_json TEXT NOT NULL, created_at BIGINT NOT NULL,
+ FOREIGN KEY(member_id) REFERENCES members(id)
+);

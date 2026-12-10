@@ -1,0 +1,1 @@
+{"name":"attia-family-hosted","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node tests/worker.test.mjs"}}
